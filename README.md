@@ -1,133 +1,88 @@
+# 💳 Detecção de Fraudes em Cartões de Crédito
 
+Projeto desenvolvido durante um desafio de Machine Learning do bootcamp Santander com a DIO, com o objetivo de identificar transações fraudulentas utilizando modelos de classificação.
 
-# Detecção de Fraudes em Cartões de Crédito
+## 🎯 Objetivo
 
-## Sobre o projeto
+Desenvolver e comparar modelos capazes de identificar fraudes em transações de cartão de crédito.
 
-Este projeto foi desenvolvido como parte de um desafio de Machine Learning do Bootcamp da Santander com parceira da DIO 
+Um dos principais desafios foi o desbalanceamento dos dados: existem muito mais transações legítimas do que fraudulentas.
 
-O objetivo é desenvolver modelos de classificação capazes de identificar possíveis transações fraudulentas em cartões de crédito, utilizando técnicas de análise de dados e aprendizado de máquina.
+## 📊 Sobre os dados
 
-O conjunto de dados utilizado contém transações financeiras, com uma quantidade muito menor de fraudes em comparação às transações legítimas.
+O conjunto de dados possui 284.807 transações:
 
-## 1. Problema e desbalanceamento dos dados
+- Transações legítimas: 284.315 (99,83%)
+- Transações fraudulentas: 492 (0,17%)
 
-O principal desafio do projeto é o desbalanceamento das classes.
+Devido a esse desbalanceamento, a acurácia não é suficiente para avaliar os modelos. Por isso, dei atenção especial a três métricas:
 
-A base possui:
-- 284.315 transações legítimas.
-- 492 transações fraudulentas.
+- **Recall:** capacidade de identificar as fraudes existentes.
+- **Precisão:** quantidade de alertas que realmente representam fraudes.
+- **F1-score:** equilíbrio entre Recall e Precisão.
 
-Isso significa que aproximadamente 99,83% das transações são legítimas e apenas 0,17% são fraudes.
+## ⚙️ Preparação dos dados
 
-Nesse cenário, a acurácia isoladamente não é suficiente para avaliar um modelo. Um algoritmo poderia classificar praticamente todas as transações como legítimas e ainda apresentar uma acurácia elevada, mas falhar justamente na identificação das fraudes.
+As principais etapas realizadas foram:
 
-Por isso, foram priorizadas as métricas:
+- Carregamento dos dados com Pandas.
+- Análise da distribuição das classes.
+- Transformação da variável `Amount` utilizando `np.log1p`.
+- Separação entre variáveis preditoras e variável-alvo.
+- Divisão dos dados em treino e teste com estratificação.
+- Padronização com `StandardScaler`.
+- Utilização de Pipeline para organizar o pré-processamento e o treinamento.
 
-- **Recall:** proporção de fraudes reais identificadas corretamente.
-- **Precisão:** proporção dos alertas de fraude que realmente eram fraudes.
-- **F1-score:** equilíbrio entre precisão e recall.
+## 🤖 Modelos utilizados
 
-## 2. Preparação dos dados
+Foram treinados e comparados três modelos:
 
-O conjunto de dados foi carregado diretamente de uma fonte disponibilizada pelo TensorFlow.
+- Regressão Logística
+- Random Forest
+- XGBoost
 
-As principais etapas de preparação foram:
-
-1. Carregamento dos dados utilizando Pandas.
-2. Análise inicial das dimensões e distribuição das classes.
-3. Aplicação de `np.log1p` na variável `Amount`, reduzindo a assimetria dos valores.
-4. Separação das variáveis explicativas e da variável-alvo `Class`.
-5. Divisão entre treino e teste utilizando `train_test_split`, com estratificação para preservar a proporção das classes.
-6. Padronização das variáveis numéricas utilizando `StandardScaler`.
-7. Utilização de Pipeline para organizar as etapas de transformação e treinamento.
-
-## 3. Modelos e comparação
-
-Foram avaliados três algoritmos:
-
-- Regressão Logística.
-- Random Forest.
-- XGBoost.
-
-O Random Forest foi configurado com `class_weight='balanced'` para considerar o desbalanceamento das classes.
-
-No XGBoost, foi utilizado `scale_pos_weight` para ajustar o peso da classe minoritária.
-
-### Resultados
+### Resultados da avaliação inicial
 
 | Modelo | Recall | Precisão | F1-score |
 |---|---:|---:|---:|
-| Regressão Logística | [PREENCHER] | [PREENCHER] | [PREENCHER] |
-| Random Forest | [PREENCHER] | [PREENCHER] | [PREENCHER] |
-| XGBoost | [PREENCHER] | [PREENCHER] | [PREENCHER] |
+| Regressão Logística | 65,36% | 83% | 73% |
+| Random Forest | 74,49% | Não disponível | Não disponível |
+| XGBoost | 82,65% | 88% | 85% |
 
-As métricas foram calculadas considerando a classe fraudulenta como classe positiva.
+O XGBoost apresentou o melhor Recall entre os três modelos na avaliação inicial.
 
-Também foram utilizadas curvas ROC e Precision-Recall para complementar a avaliação dos modelos.
+## 🎚️ Ajuste do limiar e otimização
 
-## 4. Limiar de decisão e explicabilidade com SHAP
+Também foi testada a redução do limiar de decisão de 0,5 para 0,3.
 
-Foi avaliado o impacto da alteração do limiar de decisão da Regressão Logística de 0,5 para 0,3.
+Essa alteração aumentou a quantidade de alertas de fraude, mas não identificou novas fraudes nessa avaliação, reduzindo a precisão.
 
-A redução do limiar aumentou a quantidade de transações classificadas como suspeitas, mas, nessa avaliação, não identificou novas fraudes e reduziu a precisão.
+Depois, utilizei `GridSearchCV` para otimizar a Regressão Logística, selecionando o Recall como critério.
 
-A análise demonstra que a escolha do limiar depende do equilíbrio desejado entre identificar fraudes e evitar alertas incorretos.
+O melhor parâmetro encontrado foi `C = 0.1`.
 
-### Importância das variáveis
+Resultados no conjunto de teste após a otimização:
 
-A análise de importância do Random Forest destacou variáveis como V14, V10, V12, V4 e V17.
+- Recall: 91,84%
+- Precisão: aproximadamente 6%
+- F1-score: aproximadamente 11%
 
-### Análise SHAP
+## 🔎 Importância das variáveis e SHAP
 
-O SHAP foi utilizado para interpretar as previsões do Random Forest.
+A análise de importância do Random Forest destacou as variáveis V14, V10, V12, V4 e V17.
 
-Na análise global, V12, V14, V4, V3 e V10 apareceram entre as variáveis de maior influência.
+Com SHAP, foi possível analisar a influência das variáveis nas previsões:
 
-Também foi analisada individualmente uma transação cuja classificação real era fraude. O modelo atribuiu aproximadamente 95% de probabilidade de fraude a essa transação.
+- Análise geral: V12, V14, V4, V3 e V10 tiveram grande influência.
+- Análise individual: uma transação realmente fraudulenta recebeu aproximadamente 95% de probabilidade de fraude pelo modelo.
 
-O gráfico SHAP Waterfall mostrou como diferentes variáveis contribuíram para aumentar ou diminuir a previsão do modelo.
+O gráfico Waterfall mostrou quais variáveis contribuíram para aumentar ou diminuir a previsão.
 
-As variáveis V1 a V28 passaram por uma transformação PCA no conjunto de dados original. Por isso, não possuem interpretação comercial direta.
+As variáveis V1 a V28 passaram por uma transformação PCA no conjunto original. Por isso, não possuem interpretação comercial direta.
 
-## 5. O que foi desenvolvido além da abordagem da Expert
+## 🚀 O que foi desenvolvido além da abordagem inicial
 
-Além da implementação inicial dos modelos, foram realizadas as seguintes etapas:
+Além do treinamento dos modelos, o projeto incluiu:
 
-- Comparação de três algoritmos de classificação.
-- Avaliação utilizando Recall, Precisão e F1-score.
-- Construção de curvas ROC e Precision-Recall.
-- Organização do pré-processamento e treinamento com Pipeline.
-- Teste de diferentes limiares de decisão.
-- Otimização de hiperparâmetros com GridSearchCV, utilizando Recall como critério.
-- Análise de importância das variáveis.
-- Aplicação de SHAP para interpretação global e individual das previsões.
-
-## 6. Tecnologias utilizadas
-
-- Python
-- Google Colab
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- XGBoost
-- SHAP
-
-## 7. Como executar
-
-1. Faça o download do notebook disponível neste repositório.
-2. Abra o [Google Colab](https://colab.research.google.com/).
-3. Faça o upload do arquivo `.ipynb`.
-4. Execute as células em ordem.
-
-O conjunto de dados é carregado diretamente pelo notebook a partir da fonte disponibilizada pelo TensorFlow.
-
-## 8. Conclusão
-
-O projeto demonstrou a importância de considerar o desbalanceamento das classes na construção de modelos de detecção de fraudes.
-
-A comparação entre algoritmos, a avaliação de diferentes limiares e a utilização de SHAP permitiram analisar tanto o desempenho quanto a interpretabilidade das previsões.
-
-Como próximos passos, podem ser exploradas técnicas de balanceamento, novos modelos e estratégias para reduzir o custo operacional de falsos positivos e falsos negativos.
+- Comparação entre três algoritmos.
+- Avaliação
