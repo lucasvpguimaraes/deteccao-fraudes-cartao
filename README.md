@@ -46,7 +46,7 @@ Foram treinados e comparados três modelos:
 | Modelo | Recall | Precisão | F1-score |
 |---|---:|---:|---:|
 | Regressão Logística | 65,36% | 83% | 73% |
-| Random Forest | 74,49% | Não disponível | Não disponível |
+| Random Forest | 74,49% | 96,05% | 83,91%|
 | XGBoost | 82,65% | 88% | 85% |
 
 O XGBoost apresentou o melhor Recall entre os três modelos na avaliação inicial.
